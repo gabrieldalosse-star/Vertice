@@ -1,0 +1,12 @@
+{
+  "name": "vertice-treinamento",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/serve.cjs",
+    "test": "node --test tests/model.test.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
