@@ -1,0 +1,84 @@
+[hidden],.locked>aside,.locked>main{display:none!important}
+body{font-size:16px;background:#f5f6fa;--p:#623ad5;--ink:#17152a}
+#gate{display:grid;grid-template-columns:1fr 1fr;background:white;min-height:100dvh}
+.portrait{background:linear-gradient(0deg,#0a0719de,transparent 37%),url(login.webp) 50% 26%/cover;display:flex;flex-direction:column;justify-content:space-between;color:white;padding:clamp(32px,4.5vw,96px)}
+.portrait img{width:clamp(155px,14vw,250px)}
+.portrait span{color:var(--mint);font-size:12px;font-weight:650;letter-spacing:.15em}
+.portrait h2{font:clamp(50px,6vw,110px)/1 ImpactV,sans-serif;margin-top:10px;text-transform:uppercase}
+.gateway{display:grid;place-items:center;padding:40px 24px}
+.gateway>div{width:min(100%,430px);min-width:0}
+.gateway h1{font-size:clamp(32px,3.65vw,60px);margin-top:8px}
+.gateway small,.gateway a{color:var(--p);font-weight:650}
+.gateway a{font-size:14px;text-decoration:none}
+.gateway p{overflow-wrap:anywhere;color:#625d78;margin:8px 0 32px}
+#choices{display:grid;gap:12px}
+.entry{display:flex;align-items:center;gap:18px;border:1px solid #e6e4ef;background:white;color:var(--ink);text-align:left;padding:22px;border-radius:18px}
+.entry svg{background:#f0edff;color:var(--p);width:48px;height:48px;padding:12px;border-radius:14px;flex-shrink:0}
+.entry b,.entry span span{display:block}
+.entry b{font-size:17px;letter-spacing:-.03em}
+.entry span span{font-size:14px;font-weight:450;margin-top:4px;color:#605b75}
+.entry:first-child{background:var(--ink);color:white}
+.entry:first-child svg{background:#35304f;color:var(--mint)}
+.entry:first-child span span{color:#d5d1e6}
+.entry:hover{border-color:var(--p)}
+button{font-size:14px}
+small{font-size:12px}
+.record .muted,.stat{font-size:14px}
+.hero,.strip{background-image:linear-gradient(90deg,#100e1cef,#100e1c78 45%,transparent 80%),url(training.webp);background-position:52% 12%;background-size:cover}
+.strength{background-image:linear-gradient(90deg,#100e1cef,#100e1c78 45%,transparent 80%),url(strength.webp);background-position:78% 10%}
+.strip{color:white;padding:30px;border-radius:20px;min-height:170px;display:flex;flex-direction:column;justify-content:center}
+.strip h2{font:clamp(34px,4vw,64px)/1 ImpactV,sans-serif;text-transform:uppercase;max-width:63%;overflow-wrap:anywhere}
+.strip small{color:var(--mint);margin-bottom:9px}
+.student main{max-width:1200px}
+.student .hero{padding-block:48px}
+.student .record .grow strong{font-size:16px}
+.student .box{padding:24px}
+.student .record{padding:18px 0}
+.student .record:last-child{padding-bottom:0}
+.student .box h2{margin-bottom:12px}
+nav a{font-size:15px}
+#nav button{color:white}
+#mode{overflow-wrap:anywhere}
+.vf-dialog .vf-field{font-size:14px}
+.vf-dialog .vf-chain{overflow-wrap:anywhere}
+.vf-dialog .vf-dialog input{min-width:0}
+.sheet form{overflow-wrap:anywhere}
+.sheet button{min-height:42px}
+#auth{font-size:14px}
+.student #primary[hidden]+*{display:none}
+@media(max-width:900px){
+ nav a.mobile,nav [href="#mais"]{font-size:12px}
+ .student nav a.mobile{font-size:12px}
+ .student #primary{font-size:13px}
+ .student .box{padding:16px}
+ .student .record .grow strong{font-size:14px}
+ .student .record .muted{font-size:12px}
+}
+@media(max-width:720px){
+ #gate{display:flex;flex-direction:column}
+ .portrait{min-height:36dvh;padding:20px 24px;background-position:50% 32%;background-image:linear-gradient(180deg,#0a0719a8,transparent 35%),url(login.webp)}
+ .portrait img{width:126px}
+ .portrait div{display:none}
+ .gateway{padding:28px 22px;align-items:start}
+ .gateway h1{margin-top:3px}
+ .gateway p{font-size:14px;margin:6px 0 18px}
+ .entry{gap:14px;padding:17px}
+ .entry b{font-size:16px}
+ .entry span span{font-size:13px}
+ .hero,.strip{background-position:67% center}
+ .hero.strength,.strip.strength{background-position:72% center}
+ .hero h2,.strip h2{max-width:65%}
+ .strip{min-height:140px;padding:20px}
+ .student .hero{padding-block:26px}
+ .student header{gap:5px}
+ .student .actions:has([hidden]+[hidden]){display:none}
+ .record .muted{font-size:12px}
+ .record .grow{overflow-wrap:anywhere}
+ .record{font-size:14px}
+ .record button{min-height:40px}
+ .actions button{font-size:13px}
+ #athlete{max-width:49%}
+ .kpi small{font-size:11px}
+ .row h2{font-size:18px}
+ .hero button{min-height:46px}
+}

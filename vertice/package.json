@@ -1,0 +1,12 @@
+{
+  "name": "vertice",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node bundle.mjs && bash scripts/build.sh",
+    "validate": "node scripts/validate-artifact.mjs",
+    "dev": "node dev.mjs",
+    "test": "node --test tests/*",
+    "predev": "node bundle.mjs"
+  }
+}
