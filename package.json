@@ -1,12 +1,13 @@
 {
   "name": "vertice-treinamento",
-  "version": "0.1.0",
+  "version": "0.3.1",
   "private": true,
   "scripts": {
-    "start": "node scripts/serve.cjs",
-    "test": "node --test tests/model.test.cjs"
+    "start": "npm --prefix vertice run dev",
+    "dev": "npm --prefix vertice run dev",
+    "test": "npm --prefix vertice test",
+    "build": "npm --prefix vertice run build",
+    "validate": "npm --prefix vertice run validate"
   },
-  "engines": {
-    "node": ">=20"
-  }
+  "engines": { "node": ">=24" }
 }

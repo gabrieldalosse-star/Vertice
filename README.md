@@ -13,14 +13,13 @@ O GitHub Pages encaminha para a aplicação privada. O treinador cadastra o e-ma
 Com Node.js 24 e Bash, execute os comandos a partir da raiz do repositório.
 
 ```sh
-cd vertice
 npm test
 npm run build
 npm run validate
-npm run dev
+npm start
 ```
 
-Acesse http://127.0.0.1:3000. O servidor local simula a identidade de um treinador e usa dados em memória descartados ao reiniciar. Mantenha esse servidor restrito ao desenvolvimento local.
+Acesse http://127.0.0.1:3000. Os comandos da raiz usam o projeto atual em vertice/. O servidor local simula a identidade de um treinador e usa dados em memória descartados ao reiniciar. Mantenha esse servidor restrito ao desenvolvimento local.
 
 ## Hospedagem
 
