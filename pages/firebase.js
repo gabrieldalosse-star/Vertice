@@ -19,7 +19,12 @@ window.Cloud=(()=>{
  }
  async function login(action){
    if(action==='reset'){await A.sendPasswordResetEmail(auth,email());return 'Confira seu e-mail para redefinir a senha.'}
-   const result=action==='google'?await A.signInWithPopup(auth,new A.GoogleAuthProvider()):
+   let provider;
+   if(action==='google'){
+     provider=new A.GoogleAuthProvider();
+     provider.setCustomParameters({prompt:'select_account'});
+   }
+   const result=provider?await A.signInWithPopup(auth,provider):
      await (action==='register'?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword)(auth,email(),secret());
    const u=result.user;
    if(!u.emailVerified){
@@ -87,6 +92,19 @@ window.Cloud=(()=>{
    return next;
  }
  async function logout(){stop();ready=false;uid=null;await A.signOut(auth);location.reload()}
- return {firebase:true,student,init,login,logout,watch,read,put:(k,row)=>write(k,row.id,row._revision,row),remove:write,
+ function canLink(){
+   const u=auth?.currentUser;
+   return !!uid&&!student&&u?.uid===uid&&u.emailVerified&&u.providerData.some(p=>p.providerId==='google.com')&&!u.providerData.some(p=>p.providerId==='password');
+ }
+ async function linkPassword(password){
+   if(!canLink())throw Error('Entre novamente com a conta Google do treinador.');
+   const u=auth.currentUser;
+   const credential=A.EmailAuthProvider.credential(u.email,password);
+   try{await A.linkWithCredential(u,credential)}
+   catch(err){
+     throw Error(err.code==='auth/operation-not-allowed'?'Ative o login por e-mail e senha no Firebase.':'Não foi possível vincular a senha. Entre novamente com Google e tente outra vez.');
+   }
+ }
+ return {canLink,linkPassword,firebase:true,student,init,login,logout,watch,read,put:(k,row)=>write(k,row.id,row._revision,row),remove:write,
    invite:id=>new URL('bezerk.html?'+new URLSearchParams({coach:uid,athlete:id}),location.href).href};
 })();

@@ -6,7 +6,7 @@ const read=path=>readFileSync(new URL('../../'+path,import.meta.url),'utf8');
 test('Pages abre sem redirecionamento e inclui recursos locais',()=>{
  const html=read('index.html');
  assert.doesNotMatch(html,/http-equiv="refresh"|chatgpt|location\.replace|web\/access.js|web\/gate.js/i);
- for(const [,path] of html.matchAll(/(?:src|href)="([^"]+)"/g))if(!path.startsWith('#'))assert.ok(read(path).length);
+ for(const [,path] of html.matchAll(/(?:src|href)="([^"]+)"/g))if(!path.startsWith('#'))assert.ok(read(path.split("?")[0]).length);
  for(const icon of JSON.parse(read('manifest.webmanifest')).icons)assert.ok(read(icon.src).length);
 });
 const tables=['athletes','sessions','cycles','exercises','messages','payments','assessments'];

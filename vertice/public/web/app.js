@@ -103,7 +103,7 @@ function messages(){
  return '<section class="box"><div class="thread">'+(xs.map(x=>'<div class="bubble '+(x.author===(student()?'aluno':'treinador')?'me':'')+'"><small>'+esc(x.author)+' · '+new Date(x.createdAt).toLocaleString('pt-BR')+'</small>'+esc(x.text)+'</div>').join('')||empty('Sem mensagens.'))+'</div><form id="send"><input aria-label="Mensagem" name="text" placeholder="Escreva uma mensagem" required maxlength="1000"><button class="gold">Enviar</button></form></section>'
 }
 function more(){
- return '<section class="box menu">'+accessible().filter(k=>k!=='mais').map(k=>act('page',k,icon(k)+routes[k][0])).join('')+(!Cloud.student&&user&&current()?button('preview',preview?'Voltar ao treinador':'Visão do aluno'):'')+button('home','Trocar de perfil')+button('auth',$('auth').textContent)+'<p>'+esc($('mode').textContent)+'</p></section>'
+ return '<section class="box menu">'+accessible().filter(k=>k!=='mais').map(k=>act('page',k,icon(k)+routes[k][0])).join('')+(!Cloud.student&&user&&current()?button('preview',preview?'Voltar ao treinador':'Visão do aluno'):'')+(Cloud.canLink?.()?button('addpassword','Criar senha do BEZERK'):'')+button('home','Trocar de perfil')+button('auth',$('auth').textContent)+'<p>'+esc($('mode').textContent)+'</p></section>'
 }
 function render(){
  document.body.classList.toggle('student',student());const keys=accessible(),hash=location.hash.slice(1);
@@ -170,7 +170,7 @@ $('content').onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  try{
  if(d.page)nav(d.page);
- else if('home'in d)goHome();else if('auth'in d)$('auth').click();
+ else if('addpassword'in d&&Cloud.canLink?.())offerPassword();else if('home'in d)goHome();else if('auth'in d)$('auth').click();
  else if('preview'in d)swap();
  else if(d.period){period=d.period;render()}
  else if(d.day||d.shift||'today'in d){date=d.day||(d.shift?Model.shift(date,+d.shift):Model.today());render()}

@@ -2,16 +2,18 @@
 <link rel="icon" href="vertice/public/web/bezerk-192.png"><link rel="apple-touch-icon" href="vertice/public/web/bezerk-touch.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="vertice/public/web/forms.css"><link rel="stylesheet" href="vertice/public/web/ui.css"><link rel="stylesheet" href="vertice/public/web/player.css"><link rel="stylesheet" href="vertice/public/web/pro.css"></head>
 <body class="locked"><section id="gate">
 <div class="portrait"><img src="vertice/public/web/vertice.svg" alt="BEZERK"><div><span>FORÇA &nbsp; ◆ &nbsp; RESISTÊNCIA</span><h2>Forje seu ritmo.</h2></div></div>
-<div class="gateway"><div><small id="role">BEZERK · ACESSO ONLINE</small><h1>Entrar</h1>
+<div class="gateway"><div><small id="role">BEZERK · TREINADOR</small><h1>Entrar</h1>
 <p id="intro">Alunos entram pelo link individual enviado pelo treinador.</p>
 <form id="choices">
+<button class="gold" type="button" value="google">Entrar com Google</button>
+<small style="text-align:center">ou use sua conta BEZERK</small>
 <label>E-mail<input id="email" type="email" autocomplete="email" required></label>
 <label>Senha<input id="password" type="password" autocomplete="current-password" minlength="6" required></label>
-<button class="gold" value="login">Entrar</button>
-<button type="button" value="google">Entrar com Google</button>
+<button value="login">Entrar com senha</button>
+
 <div class="options"><button value="register">Criar conta</button><button type="button" value="reset">Esqueci a senha</button></div>
 </form><p id="connection" role="status">Conectando…</p>
 <a id="localLink" href="local.html">Abrir dados locais deste aparelho</a>
 <style>#choices label{display:grid;gap:5px;color:#38441d;font-size:14px;font-weight:650}#choices input{width:100%;font-size:16px;background:#fff;color:#151811;padding:13px;border:1px solid #aaa997;border-radius:10px}#choices button{min-height:46px}.options{display:flex;justify-content:space-between;gap:6px}.options button{padding:4px;background:none;color:#405414;text-decoration:underline;font-size:14px}#connection{margin:12px 0}</style></div></div></section><aside><a href="#painel"><img src="vertice/public/web/vertice.svg" alt="BEZERK"></a><nav id="nav"></nav><div class="account"><span id="mode"></span><button id="auth"></button></div></aside>
 <main><header><div><small id="crumb"></small><h1 id="heading"></h1></div><div class="actions"><select aria-label="Atleta" id="athlete"></select><button class="gold" id="primary"></button></div></header><div id="content"></div></main><div id="notice" role="status"></div>
-<script src="pages/config.js"></script><script src="pages/firebase.js"></script><script src="vertice/public/web/model.js"></script><script src="vertice/public/web/forms.js"></script><script src="vertice/public/web/player.js"></script><script src="vertice/public/web/app.js"></script><script src="pages/login.js"></script></body></html>
+<script src="pages/config.js"></script><script src="pages/firebase.js?v=2"></script><script src="vertice/public/web/model.js"></script><script src="vertice/public/web/forms.js"></script><script src="vertice/public/web/player.js"></script><script src="vertice/public/web/app.js?v=2"></script><script src="pages/login.js?v=2"></script></body></html>
