@@ -180,5 +180,14 @@
     return { athletes, cycles, sessions, exercises };
   }
 
-  globalThis.Model = Object.freeze({ demo, totals, chain, validateCycle, range, today, shift });
+  function exerciseCount(session) {
+    const total = session.items.length;
+    const label = total === 1 ? " exercício" : " exercícios";
+    if (!session.done || !Array.isArray(session.actual)) return total + label;
+    const count = new Set(session.actual.map(row => row.itemIndex)
+      .filter(i => Number.isInteger(i) && i >= 0 && i < total)).size;
+    return count < total ? count + " de " + total + label : total + label;
+  }
+
+  globalThis.Model = Object.freeze({ exerciseCount, demo, totals, chain, validateCycle, range, today, shift });
 })();

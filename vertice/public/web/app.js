@@ -72,12 +72,12 @@ const button=(attr,label,cls='')=>'<button class="'+cls+'" data-'+attr+'>'+label
 const act=(key,id,label,cls)=>button(key+'="'+esc(id)+'"',label,cls);
 const empty=t=>'<p class="muted">'+t+'</p>';
 function sessionList(xs){
- return ordered(xs).map(s=>'<div class="record"><div class="stamp">'+fmt(s.date)+'</div><div class="grow"><strong>'+esc(s.name)+'</strong><span class="muted">'+s.minutes+' min · '+s.items.length+' exercícios'+(s.done?' · PSE '+number(s.rpe):'')+'</span></div>'+act('play',s.id,s.done?'✓ Concluído':Player.active(context(),s)?'Retomar':'Ver treino',s.done?'ok':'')+(!student()?act('detail',s.id,'•••','dots'):'')+'</div>').join('')||empty('Nenhum treino neste período.')
+ return ordered(xs).map(s=>'<div class="record"><div class="stamp">'+fmt(s.date)+'</div><div class="grow"><strong>'+esc(s.name)+'</strong><span class="muted">'+s.minutes+' min · '+Model.exerciseCount(s)+(s.done?' · PSE '+number(s.rpe):'')+'</span></div>'+act('play',s.id,s.done?'✓ Concluído':Player.active(context(),s)?'Retomar':'Ver treino',s.done?'ok':'')+(!student()?act('detail',s.id,'•••','dots'):'')+'</div>').join('')||empty('Nenhum treino neste período.')
 }
 function panel(){
  const a=current(), w=Model.range(date,'semana'), xs=ordered(mine()), week=xs.filter(x=>x.date>=w.start&&x.date<=w.end), done=week.filter(x=>x.done), t=Model.totals(done);
  const s=xs.find(x=>!x.done&&x.date===date)||week.find(x=>!x.done&&x.date>date)||week.find(x=>!x.done);
- const hero='<section class="hero '+(s?.items.some(x=>x.kind==='corrida')?'':'strength')+'"><small>'+(s?(s.date===Model.today()?'Treino de hoje':'Próximo treino · '+fmt(s.date)):'Agenda livre')+'</small><h2>'+esc(s?.name||a.name)+'</h2><p>'+(s?s.items.length+' exercícios &nbsp; / &nbsp; '+s.minutes+' min &nbsp; / &nbsp; '+esc(a.sport):'Sem treinos agendados a partir desta data.')+'</p>'+(s?act('play',s.id,'Ver treino'):button('page="agenda"','Ver treinos'))+'</section>';
+ const hero='<section class="hero '+(s?.items.some(x=>x.kind==='corrida')?'':'strength')+'"><small>'+(s?(s.date===Model.today()?'Treino de hoje':'Próximo treino · '+fmt(s.date)):'Agenda livre')+'</small><h2>'+esc(s?.name||a.name)+'</h2><p>'+(s?Model.exerciseCount(s)+' &nbsp; / &nbsp; '+s.minutes+' min &nbsp; / &nbsp; '+esc(a.sport):'Sem treinos agendados a partir desta data.')+'</p>'+(s?act('play',s.id,'Ver treino'):button('page="agenda"','Ver treinos'))+'</section>';
  const days=Array.from({length:7},(_,i)=>{
  const d=Model.shift(w.start,i),list=week.filter(x=>x.date===d);
  return act('day',d,['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][i]+'<b>'+d.slice(-2)+'</b><i class="'+(list.length?list.every(x=>x.done)?'green':'purple':'')+'"></i>',d===date?'chosen':'')
@@ -195,7 +195,7 @@ function studentHome(){
  const active=pending.map(x=>({x,time:Player.active(context(),x)})).filter(t=>t.time).sort((a,b)=>b.time-a.time)[0]?.x;
  const next=active||pending.find(x=>x.date>=today)||pending.at(-1);
  const past=xs.filter(x=>x.done).reverse().slice(0,3);
- return (next?'<section class="hero '+(next.items.some(x=>x.kind==='corrida')?'':'strength')+'"><small>'+(active?'Em andamento':next.date===today?'Treino de hoje':'Treino de '+fmt(next.date))+'</small><h2>'+esc(next.name)+'</h2><p>'+next.items.length+' exercícios · '+next.minutes+' min</p>'+act('play',next.id,active?'Retomar treino':'Abrir treino')+'</section>':'<section class="box"><h2>Treinos em dia</h2><p>Quando o treinador liberar um treino, ele aparecerá aqui.</p></section>')+
+ return (next?'<section class="hero '+(next.items.some(x=>x.kind==='corrida')?'':'strength')+'"><small>'+(active?'Em andamento':next.date===today?'Treino de hoje':'Treino de '+fmt(next.date))+'</small><h2>'+esc(next.name)+'</h2><p>'+Model.exerciseCount(next)+' · '+next.minutes+' min</p>'+act('play',next.id,active?'Retomar treino':'Abrir treino')+'</section>':'<section class="box"><h2>Treinos em dia</h2><p>Quando o treinador liberar um treino, ele aparecerá aqui.</p></section>')+
  (pending.length>1?'<section class="box"><h2>Outros treinos</h2>'+sessionList(pending.filter(x=>x!==next).slice(0,4))+'</section>':'')+
  (past.length?'<section class="box"><h2>Últimos treinos</h2>'+sessionList(past)+'</section>':'')
 }

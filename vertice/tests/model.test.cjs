@@ -47,3 +47,11 @@ test("o snapshot da prescrição preserva o volume após edição do catálogo",
   data.exercises[0].kind = "tempo";
   assert.deepEqual(totals(data.sessions), before);
 });
+
+test("histórico conta exercícios diferentes, sem duplicar por série", () => {
+  const session = {items:[{},{},{},{}],done:true,actual:[{itemIndex:0},{itemIndex:0},{itemIndex:3}]};
+  assert.equal(Model.exerciseCount(session),"2 de 4 exercícios");
+  assert.equal(Model.exerciseCount({...session,done:false}),"4 exercícios");
+  assert.equal(Model.exerciseCount({items:[{}],done:true}),"1 exercício");
+  assert.equal(Model.exerciseCount({...session,actual:session.items.map((_,itemIndex)=>({itemIndex}))}),"4 exercícios");
+});

@@ -30,12 +30,15 @@ window.Player = (() => {
     if (session.done) return null;
     try {
       const saved = JSON.parse(localStorage.getItem(keyFor(ctx,session)));
-      if (saved?.signature === signatureFor(session) && session.items[saved.index] &&
-        session.items.every((x,i) => saved.rows[i].length === x.sets)) return saved;
+      if (saved?.signature === signatureFor(session) && Number.isInteger(saved.index) && session.items[saved.index] && Array.isArray(saved.rows) && saved.rows.length === session.items.length &&
+        session.items.every((x,i) => Array.isArray(saved.rows[i]) && saved.rows[i].length === x.sets && saved.rows[i].every(r=>r && typeof r.checked==="boolean"))) return saved;
     } catch {}
     return null;
   }
-  const duration = state => Math.max(0, Math.floor(((state.finishedAt || Date.now()) - state.startedAt)/1000));
+  const duration = state => Math.max(0, Math.floor(((state.finishedAt || Date.now()) - state.startedAt - (state.pausedMs || 0))/1000));
+  function automaticMinutes(state){
+    return Math.min(1440,Math.max(1,Math.round(duration(state)/60)));
+  }
   function display(seconds){
     return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(pad).join(":");
   }
@@ -73,7 +76,28 @@ window.Player = (() => {
     let busy = false, clock, observer;
     const blobs = new Set();
     const sections = [];
-    let lastScroll = 0;
+    const previous=button("Anterior",()=>go(state.index-1),"previous");
+    const following=button("Próximo",()=>go(state.index+1),"following");
+    const picker=el("select","jump");
+    picker.setAttribute("aria-label","Ir para exercício");
+    const position=el("span","position");
+    position.setAttribute("aria-live","polite");
+    const jump=el("label","jumpwrap");
+    jump.append(position,picker);
+    const options=items.map((item,i)=>{
+      const option=el("option");
+      option.value=String(i);
+      picker.append(option);
+      return option;
+    });
+    picker.onchange=()=>go(Number(picker.value));
+    function go(index){
+      if(!sections[index])return;
+      state.index=index;
+      highlight();
+      persist();
+      sections[index].scrollIntoView({block:"start",behavior:"instant"});
+    }
     function persist() {
       try { localStorage.setItem(key, JSON.stringify(state)); }
       catch { note.textContent = "Sem espaço para rascunho. Mantenha esta janela aberta."; }
@@ -216,15 +240,18 @@ window.Player = (() => {
       function start(index) {
         state.started = true;
         state.startedAt ||= Date.now();
-        state.finishedAt=0;
+        if(state.finishedAt){
+          state.pausedMs=(state.pausedMs||0)+Math.max(0,Date.now()-state.finishedAt);
+          state.finishedAt=0;
+        }
         state.index = index;
         items.forEach((item,i)=>addExercise(item,i));
         actions.replaceChildren(elapsed,button("Finalizar", review, "cta"));
         tick();
         progress();
         persist();
-        if (lastScroll) body.scrollTop = lastScroll;
-        else if (index > 0) sections[index].scrollIntoView({block:"start"});
+        if(items.length>1)controls.append(previous,jump,following);
+        go(index);
       }
       if (state.started) start(state.index);
       else actions.append(button("Iniciar treino", () => {
@@ -235,7 +262,19 @@ window.Player = (() => {
       },"cta"));
     }
     function highlight(){
-      sections.forEach((card,i)=>card.classList.toggle("vp-current",i===state.index && !state.rows[i].every(x=>x.checked)));
+      previous.disabled=state.index===0;
+      following.disabled=state.index===items.length-1;
+      position.textContent=(state.index+1)+" / "+items.length;
+      sections.forEach((card,i)=>{
+        const selected=i===state.index;
+        card.classList.toggle("vp-current",selected);
+        if(selected)card.setAttribute("aria-current","step");
+        else card.removeAttribute("aria-current");
+        const label=(state.rows[i].every(row=>row.checked)?"✓ ":"")+(i+1)+". "+items[i].name;
+        if(options[i].textContent!==label)options[i].textContent=label;
+      });
+      picker.value=String(state.index);
+      picker.title=items[state.index].name;
     }
     function addExercise(item,index){
       const card=sections[index], rows=state.rows[index], strength=item.kind==="força";
@@ -245,9 +284,19 @@ window.Player = (() => {
       head.append(mark);
       const tools=el("div","tools");
       const pause=item.rest??60;
-      if(pause>0) tools.append(button("Intervalo · "+pause+" s",()=>rest(pause),"interval"));
+      function selectHere(){if(state.index!==index){state.index=index;highlight();persist()}}
+      if(pause>0) tools.append(button("Intervalo · "+pause+" s",()=>{selectHere();rest(pause)},"interval"));
       const group=el("details","sets");
-      const summary=el("summary","toggle",strength?"Ajustar carga e reps":"Ajustar "+units[item.kind]);
+      const summary=el("summary","toggle",strength?"Ajustar carga e reps":({salto:"Ajustar saltos",tempo:"Ajustar segundos",corrida:"Ajustar distância"})[item.kind]);
+      group.ontoggle=()=>{if(group.open)selectHere()};
+      const dose=card.querySelector(".vp-dose");
+      function updateDose(){
+        if(rows.some(r=>r.reps==="" || (strength&&r.kg===""))){dose.textContent="Ajuste pendente";return}
+        const same=rows.every(r=>Number(r.kg)===Number(rows[0].kg)&&Number(r.reps)===Number(rows[0].reps));
+        dose.textContent=same?describe({...item,reps:rows[0].reps,kg:rows[0].kg}):
+          rows.map(r=>format(r.reps)+" "+units[item.kind]+(strength?" × "+format(r.kg)+" kg":"")).join(" · ");
+      }
+      updateDose();
       const list=el("div","list");
       list.dataset.strength=strength;
       const labels=el("div","line");
@@ -256,7 +305,7 @@ window.Player = (() => {
       list.append(labels);
       rows.forEach((row,j)=>{
         const line=el("div","line");
-        const change=(field,value)=>{row[field]=value;persist()};
+        const change=(field,value)=>{row[field]=value;selectHere();updateDose();persist()};
         line.append(el("strong","",pad(j+1)),number(units[item.kind]+" série "+(j+1),row.reps,1,100000,
           item.kind==="corrida"?"any":1,v=>change("reps",v)));
         if(strength)line.append(number("Carga em kg série "+(j+1),row.kg,0,2000,"any",v=>change("kg",v)));
@@ -271,7 +320,6 @@ window.Player = (() => {
         mark.setAttribute("aria-label",(done?"Desmarcar ":"Concluir ")+item.name);
         mark.textContent=done?"✓":"";
         card.classList.toggle("vp-done",done);
-        highlight();
       }
       function toggle(){
         const done=!checked();
@@ -286,15 +334,13 @@ window.Player = (() => {
             if(!state.rows[candidate].every(row=>row.checked)){next=candidate;break}
           }
         }
-        state.index=next;
-        paint();progress();persist();
-        if(done && next!==index){
-          sections[next].scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
-        }
+        paint();progress();go(next);
         if(completed()===items.length) note.textContent="Todos os exercícios concluídos. Toque em Finalizar.";
       }
       card.onclick=event=>{
-        if(!event.target.closest("button,details,input,a,video,iframe,.vp-media,.vp-tools"))toggle();
+        if(event.target.closest("button,details,input,a,video,iframe,.vp-media,.vp-tools"))return;
+        if(checked())go(index);
+        else toggle();
       };
       paint();
     }
@@ -309,24 +355,45 @@ window.Player = (() => {
     }
     function review(){
       if(!completed()){note.textContent="Selecione pelo menos um exercício para finalizar.";return}
-      if(!sections.every((card,i)=>!state.rows[i].some(x=>x.checked)||valid(card)))return;
-      lastScroll=body.scrollTop;
+      const invalid=sections.findIndex((card,i)=>state.rows[i].some(x=>x.checked)&&!valid(card));
+      if(invalid>=0){go(invalid);return}
+
       state.finishedAt ||= Date.now();
       tick();
-      if(!state.manualMinutes)state.minutes=Math.min(1440,Math.max(1,Math.round(duration(state)/60)));
+      const automatic=automaticMinutes(state);
+      if(!state.manualMinutes||!Number.isInteger(Number(state.minutes))||Number(state.minutes)<1||Number(state.minutes)>1440){
+        state.manualMinutes=false;
+        state.minutes="";
+      }
       reset();
       rest(0);
       const card=el("div","card");
       card.append(el("h3","name","Como foi o treino?"),el("p","detail","Tempo de treino · "+display(duration(state))));
       const missing=all().length-completed();
       card.append(el("p","description",missing?completed()+" de "+items.length+" exercícios completos. Apenas as séries dos exercícios marcados serão registradas.":"Você concluiu todos os exercícios."));
-      const minutes=number("Duração em minutos",state.minutes,1,1440,1,v=>{state.minutes=v;state.manualMinutes=true;persist()});
+      const adjust=el("details","adjust");
+      const adjustTitle=el("summary","toggle");
+      const minutes=number("Duração em minutos (opcional)",state.minutes,1,1440,1,v=>{
+        state.minutes=v;state.manualMinutes=v!=="";updateTime();persist()
+      });
+      minutes.required=false;
+      minutes.placeholder=automatic+" min";
+      function updateTime(){
+        adjustTitle.textContent=(minutes.value!==""?"Duração ajustada · "+minutes.value:"Duração automática · "+automatic)+" min";
+      }
+      updateTime();
+      const timeLabel=el("label","field","Ajustar minutos (opcional)");
+      timeLabel.append(minutes);
+      adjust.append(adjustTitle,timeLabel,button("Usar cronômetro",()=>{
+        minutes.value="";minutes.oninput();adjust.open=false
+      }));
+      card.append(adjust);
       const pse = number("PSE",state.rpe,0,10,0.5,v => {state.rpe=v;persist();});
       pse.placeholder = "0 a 10";
       const feedback = el("textarea");
       Object.assign(feedback,{value:state.feedback,required:true,rows:3,maxLength:1000,placeholder:"O que gostaria de contar ao treinador?"});
       feedback.oninput = () => { state.feedback=feedback.value; feedback.setCustomValidity(""); persist(); };
-      for (const [title, node] of [["Duração real (min)",minutes],["PSE · 0 sem esforço a 10 máximo",pse],["Feedback do treino",feedback]]) {
+      for (const [title, node] of [["Esforço percebido (PSE) · 0 a 10",pse],["Feedback do treino",feedback]]) {
         const label = el("label","field",title);
         label.append(node);
         card.append(label);
@@ -335,7 +402,8 @@ window.Player = (() => {
       const save = button("Salvar treino",async () => {
         if (busy) return;
         feedback.setCustomValidity(feedback.value.trim() ? "" : "Conte como foi o treino.");
-        if (![minutes,pse,feedback].every(x=>x.reportValidity())) return;
+        if(!minutes.checkValidity()){adjust.open=true;minutes.reportValidity();return}
+        if (![pse,feedback].every(x=>x.reportValidity())) return;
         const actual = state.rows.flatMap((rows,i) => rows.flatMap((r,j) => r.checked ?
           [{...items[i],sets:1,kg:Number(r.kg),reps:Number(r.reps),setNumber:j+1,itemIndex:i}] : []));
         busy = true;
@@ -343,7 +411,7 @@ window.Player = (() => {
         save.textContent = "Salvando…";
         try {
           await ctx.save("sessions",{...session,actual,planned:session.planned || {items,minutes:session.minutes},
-            minutes:Number(minutes.value),rpe:Number(pse.value),feedback:feedback.value.trim(),done:true,
+            minutes:minutes.value===""?automatic:Number(minutes.value),rpe:Number(pse.value),feedback:feedback.value.trim(),done:true,
             completedAt:new Date().toISOString()});
           try {localStorage.removeItem(key);} catch {}
           dlg.close();
@@ -352,7 +420,7 @@ window.Player = (() => {
         finally { busy=false; dlg.inert=false; save.textContent = "Salvar treino"; }
       },"cta");
       controls.append(button("Voltar",show),save);
-      minutes.focus();
+      controls.firstChild.focus({preventScroll:true});
     }
     if (session.done) {
       count.textContent = "Treino concluído";
@@ -368,9 +436,9 @@ window.Player = (() => {
       });
       controls.append(button("Fechar",()=>dlg.close(),"cta"));
     } else if (items.length) {
-      const reviewing=state.finishedAt;
-      show();
-      if(reviewing){state.finishedAt=reviewing;review()}
+      if(state.finishedAt && state.startedAt && completed()){
+        progress();review();
+      }else show();
       if (state.until > Date.now()) rest((state.until-Date.now())/1000);
     } else { note.textContent = "Este treino ainda não tem exercícios."; }
     if (!state.started && actions.firstChild) actions.firstChild.autofocus = true;
