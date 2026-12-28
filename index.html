@@ -1,26 +1,7 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#10120d">
-<link rel="apple-touch-icon" href="vertice/public/web/icone.png">
-<script>
-  const target = new URL('https://vertice-treino-gde.gabrieleisinger.chatgpt.site/');
-  const query = new URLSearchParams(location.search);
-  for (const key of ['coach', 'athlete']) {
-    if (query.has(key)) target.searchParams.set(key, query.get(key));
-  }
-  if (/^#(painel|agenda|mensagens|evolucao|alunos|biblioteca|mais|financeiro|avaliacoes|macro|meso|micro)$/.test(location.hash)) {
-    target.hash = location.hash;
-  }
-  location.replace(target.href);
-</script>
-<noscript><meta http-equiv="refresh" content="0; url=https://vertice-treino-gde.gabrieleisinger.chatgpt.site/"></noscript>
-<title>BEZERK · Acesso privado</title>
-<link rel="icon" href="vertice/public/web/icone.png">
-<style>body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#10120d;color:white;font:16px system-ui}main{text-align:center;padding:32px}img{width:190px}a{display:inline-block;margin-top:12px;color:#161327;background:#c6ff00;border-radius:12px;padding:14px 24px;font-weight:650;text-decoration:none}</style>
-</head>
-<body><main><img src="vertice/public/web/vertice.svg" alt="BEZERK"><p>Abrindo sua área privada…</p><a href="https://vertice-treino-gde.gabrieleisinger.chatgpt.site/">Entrar no BEZERK</a></main></body>
-</html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10120d"><title>BEZERK · Treinamento</title>
+<link rel="icon" href="vertice/public/web/bezerk-192.png"><link rel="apple-touch-icon" href="vertice/public/web/bezerk-touch.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="vertice/public/web/forms.css"><link rel="stylesheet" href="vertice/public/web/ui.css"><link rel="stylesheet" href="vertice/public/web/player.css"><link rel="stylesheet" href="vertice/public/web/pro.css"></head>
+<body class="locked"><section id="gate">
+<div class="portrait"><img src="vertice/public/web/vertice.svg" alt="BEZERK"><div><span>FORÇA &nbsp; ◆ &nbsp; RESISTÊNCIA</span><h2>Forje seu ritmo.</h2></div></div>
+<div class="gateway"><div><small>GITHUB PAGES · NESTE DISPOSITIVO</small><h1>Boas-vindas</h1><p id="who"></p><div id="choices"></div><p id="connection" role="status"></p><small>Sem sincronização entre aparelhos</small></div></div></section><aside><a href="#painel"><img src="vertice/public/web/vertice.svg" alt="BEZERK"></a><nav id="nav"></nav><div class="account"><span id="mode"></span><button id="auth"></button></div></aside>
+<main><header><div><small id="crumb"></small><h1 id="heading"></h1></div><div class="actions"><select aria-label="Atleta" id="athlete"></select><button class="gold" id="primary"></button></div></header><div id="content"></div></main><div id="notice" role="status"></div>
+<script src="pages/local.js"></script><script src="vertice/public/web/model.js"></script><script src="vertice/public/web/forms.js"></script><script src="vertice/public/web/player.js"></script><script src="vertice/public/web/app.js"></script><script src="pages/start.js"></script></body></html>

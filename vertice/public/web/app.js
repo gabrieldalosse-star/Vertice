@@ -90,7 +90,7 @@ function evolution(xs,r){
  return toolbar()+metrics(t,done.length)+'<div class="split">'+chart(done,r)+summaryGroups(t)+'</div><section class="box"><h2>Treinos concluídos</h2><p>'+t.jumps+' saltos · '+t.meters+' m de corrida · '+t.seconds+' s por tempo</p>'+sessionList(done)+done.filter(s=>s.feedback).map(s=>'<p><b>'+fmt(s.date)+' · '+esc(s.name)+'</b> — '+esc(s.feedback)+'</p>').join('')+'</section>'
 }
 function roster(){
- return '<section class="box"><h2>Meus alunos · '+data.athletes.length+'</h2>'+data.athletes.map(a=>'<div class="record"><div class="avatar">'+esc(a.name.slice(0,1))+'</div><div class="grow"><strong>'+esc(a.name)+'</strong><span class="muted">'+esc(a.sport)+' · '+esc(a.team)+'</span></div>'+act('pick',a.id,'Abrir')+act('edit',a.id,'Editar')+'</div>').join('')+'</section><section class="box"><h2>'+esc(current().name)+'</h2><p>'+esc(current().email||'Vincule o e-mail da conta ChatGPT do aluno.')+'</p>'+button('preview','Visão do aluno')+(user&&current().email?button('invite','Link do aluno','gold'):'')+'</section>'
+ return '<section class="box"><h2>Meus alunos · '+data.athletes.length+'</h2>'+data.athletes.map(a=>'<div class="record"><div class="avatar">'+esc(a.name.slice(0,1))+'</div><div class="grow"><strong>'+esc(a.name)+'</strong><span class="muted">'+esc(a.sport)+' · '+esc(a.team)+'</span></div>'+act('pick',a.id,'Abrir')+act('edit',a.id,'Editar')+'</div>').join('')+'</section><section class="box"><h2>'+esc(current().name)+'</h2><p>'+esc(current().email||(Cloud.local?'Aluno deste dispositivo':'Vincule o e-mail da conta ChatGPT do aluno.'))+'</p>'+button('preview','Visão do aluno')+(!Cloud.local&&user&&current().email?button('invite','Link do aluno','gold'):'')+'</section>'
 }
 function records(){
  const money=page==='financeiro', xs=ordered(own(money?'payments':'assessments')).reverse();
@@ -113,7 +113,7 @@ function render(){
  $('crumb').textContent=preview?(user?'Prévia do aluno · sem gravação':'Demonstração local'):student()?'Área do aluno':'Área do treinador';
  $('heading').textContent=page==='painel'&&current()?(student()?'Olá, ':'Painel de ')+current().name.split(' ')[0]:names[page]||routes[page][0];
  $('mode').textContent=user?user.displayName||user.email:configured?'Nuvem':'Demonstração local';
- $('auth').textContent=user?'Sair da conta':configured?'Entrar':'Sair da demonstração';
+ $('auth').textContent=Cloud.local?'Voltar à entrada':user?'Sair da conta':configured?'Entrar':'Sair da demonstração';
  $('athlete').innerHTML=data.athletes.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('');
  $('athlete').value=aid;$('athlete').hidden=student()||!current();
  const primary=$('primary');
@@ -187,6 +187,7 @@ $('content').onclick=async e=>{
  }catch(err){msg(err.message)}
 };
 function welcome(){
+ if(Cloud.local)return '<section class="hero strength"><small>BEZERK</small><h2>Seu primeiro aluno</h2><p>Adicione seu próprio perfil ou o de um aluno para montar treinos neste aparelho.</p>'+button('new','Cadastrar aluno')+'</section><section class="box"><h2>Treinar neste aparelho</h2><p>Após criar o treino, volte à entrada e selecione o perfil do aluno. Os registros ficam neste navegador.</p></section>';
  return '<section class="hero"><small>BEZERK</small><h2>Seu primeiro aluno</h2><p>Cadastre o aluno para começar a montar treinos.</p>'+button('new','Cadastrar aluno')+'</section><section class="box"><h2>Como liberar o acesso</h2><p>Use o e-mail da conta ChatGPT do aluno. Em Alunos, selecione o cadastro e copie o link individual. Libere o mesmo e-mail no compartilhamento do site privado.</p></section>'
 }
 function studentHome(){

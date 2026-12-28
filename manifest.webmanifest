@@ -1,0 +1,20 @@
+{
+  "name": "BEZERK",
+  "short_name": "BEZERK",
+  "start_url": "./",
+  "display": "standalone",
+  "theme_color": "#10120d",
+  "background_color": "#f4f3ed",
+  "icons": [
+    {
+      "src": "vertice/public/web/bezerk-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "vertice/public/web/icone.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

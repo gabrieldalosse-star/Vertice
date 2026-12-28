@@ -1,12 +1,14 @@
 # BEZERK
 
-[Entrar no BEZERK](https://vertice-treino-gde.gabrieleisinger.chatgpt.site/) · [Código da versão atual](vertice/)
+[Abrir no GitHub Pages](https://gabrieldalosse-star.github.io/Vertice/) · [Código da versão atual](vertice/)
 
 Aplicativo multiesportivo com prescrição de treinos, periodização, vídeos, registro por série, cronômetro, mensagens e acompanhamento de frequência e esforço. O aluno vê a sequência completa e inicia o treino pelo botão fixo no topo.
 
 ## Acesso
 
-O GitHub Pages encaminha para a aplicação privada. O treinador cadastra o e-mail da conta ChatGPT do aluno, libera o mesmo e-mail no compartilhamento do site e envia o link individual. O servidor verifica a identidade e restringe os treinos ao vínculo cadastrado. A prévia do treinador não registra sessões em nome do aluno.
+O GitHub Pages executa o BEZERK diretamente, sem redirecionamento e sem conta externa. O modo local guarda treinos e vídeos no navegador. Os perfis locais são uma forma de navegação, sem isolamento entre pessoas com acesso ao aparelho. Use apenas em dispositivo pessoal. Limpar os dados do site apaga os registros locais.
+
+A instalação privada é separada e não compartilha dados com o Pages. O treinador cadastra o e-mail da conta ChatGPT do aluno, libera o mesmo e-mail no compartilhamento do site e envia o link individual. O servidor verifica a identidade e restringe os treinos ao vínculo cadastrado. A prévia do treinador não registra sessões em nome do aluno.
 
 ## Desenvolvimento
 

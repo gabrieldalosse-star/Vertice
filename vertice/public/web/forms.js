@@ -103,7 +103,7 @@
     const sport = textInput(existing?.sport ?? "Preparação física");
     const team = input("text", existing?.team, { maxlength: 100 });
     const target = positive(existing?.target ?? 0, 1000, 0);
-    e.fields.append(field("Nome do atleta", name, true), field("E-mail da conta ChatGPT do aluno", email, true), field("Modalidade", sport), field("Equipe ou categoria", team),
+    e.fields.append(field("Nome do atleta", name, true), field(window.Cloud?.local?"E-mail (opcional)":"E-mail da conta ChatGPT do aluno", email, true), field("Modalidade", sport), field("Equipe ou categoria", team),
       field("Meta semanal de séries de força (0 para desativar)", target, true));
     e.show(() => ctx.save("athletes", { ...existing, id: existing?.id ?? id(), name: textOf(name, "nome"),
       email: email.value.trim().toLowerCase(), sport: textOf(sport, "modalidade"), team: team.value.trim(), target: Number(target.value) }));
