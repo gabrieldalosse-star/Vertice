@@ -90,7 +90,7 @@ function evolution(xs,r){
  return toolbar()+metrics(t,done.length)+'<div class="split">'+chart(done,r)+summaryGroups(t)+'</div><section class="box"><h2>Treinos concluídos</h2><p>'+t.jumps+' saltos · '+t.meters+' m de corrida · '+t.seconds+' s por tempo</p>'+sessionList(done)+done.filter(s=>s.feedback).map(s=>'<p><b>'+fmt(s.date)+' · '+esc(s.name)+'</b> — '+esc(s.feedback)+'</p>').join('')+'</section>'
 }
 function roster(){
- return '<section class="box"><h2>Meus alunos · '+data.athletes.length+'</h2>'+data.athletes.map(a=>'<div class="record"><div class="avatar">'+esc(a.name.slice(0,1))+'</div><div class="grow"><strong>'+esc(a.name)+'</strong><span class="muted">'+esc(a.sport)+' · '+esc(a.team)+'</span></div>'+act('pick',a.id,'Abrir')+act('edit',a.id,'Editar')+'</div>').join('')+'</section><section class="box"><h2>'+esc(current().name)+'</h2><p>'+esc(current().email||(Cloud.local?'Aluno deste dispositivo':'Vincule o e-mail da conta ChatGPT do aluno.'))+'</p>'+button('preview','Visão do aluno')+(!Cloud.local&&user&&current().email?button('invite','Link do aluno','gold'):'')+'</section>'
+ return '<section class="box"><h2>Meus alunos · '+data.athletes.length+'</h2>'+data.athletes.map(a=>'<div class="record"><div class="avatar">'+esc(a.name.slice(0,1))+'</div><div class="grow"><strong>'+esc(a.name)+'</strong><span class="muted">'+esc(a.sport)+' · '+esc(a.team)+'</span></div>'+act('pick',a.id,'Abrir')+act('edit',a.id,'Editar')+'</div>').join('')+'</section><section class="box"><h2>'+esc(current().name)+'</h2><p>'+esc(current().email||(Cloud.local?'Aluno deste dispositivo':Cloud.firebase?'Informe o e-mail do aluno.':'Vincule o e-mail da conta ChatGPT do aluno.'))+'</p>'+button('preview','Visão do aluno')+(Cloud.firebase&&current().email?button('block',current().blocked?'Liberar acesso':'Bloquear acesso'):'')+(!Cloud.local&&user&&current().email&&!current().blocked?button('invite','Link do aluno','gold'):'')+'</section>'
 }
 function records(){
  const money=page==='financeiro', xs=ordered(own(money?'payments':'assessments')).reverse();
@@ -181,12 +181,14 @@ $('content').onclick=async e=>{
  if('new'in d)openForm('athlete');if(d.pick){aid=d.pick;nav('painel')}
  if(d.edit)openForm('athlete',data.athletes.find(a=>a.id===d.edit));
  if('invite'in d)inviteStudent();
+ if('block'in d&&Cloud.firebase){await save('athletes',{...current(),blocked:!current().blocked});render()}
  if(d.change)entry(own(page==='financeiro'?'payments':'assessments').find(x=>x.id===d.change));
  if(d.paid){const x=own('payments').find(x=>x.id===d.paid);await save('payments',{...x,paid:!x.paid});render()}
  }
  }catch(err){msg(err.message)}
 };
 function welcome(){
+ if(Cloud.firebase)return '<section class="hero strength"><small>BEZERK</small><h2>Seu primeiro aluno</h2><p>Cadastre o e-mail do aluno. Em Alunos, copie o link individual para ele entrar e confirmar a conta.</p>'+button('new','Cadastrar aluno')+'</section>';
  if(Cloud.local)return '<section class="hero strength"><small>BEZERK</small><h2>Seu primeiro aluno</h2><p>Adicione seu próprio perfil ou o de um aluno para montar treinos neste aparelho.</p>'+button('new','Cadastrar aluno')+'</section><section class="box"><h2>Treinar neste aparelho</h2><p>Após criar o treino, volte à entrada e selecione o perfil do aluno. Os registros ficam neste navegador.</p></section>';
  return '<section class="hero"><small>BEZERK</small><h2>Seu primeiro aluno</h2><p>Cadastre o aluno para começar a montar treinos.</p>'+button('new','Cadastrar aluno')+'</section><section class="box"><h2>Como liberar o acesso</h2><p>Use o e-mail da conta ChatGPT do aluno. Em Alunos, selecione o cadastro e copie o link individual. Libere o mesmo e-mail no compartilhamento do site privado.</p></section>'
 }
@@ -205,7 +207,7 @@ function coachFeedback(){
  return list.length?'<section class="box"><h2>Últimos feedbacks</h2>'+list.map(x=>'<div class="record"><div class="grow"><strong>'+esc(x.name)+' · PSE '+number(x.rpe)+'</strong>'+esc(x.feedback)+'</div>'+act('play',x.id,'Detalhes')+'</div>').join('')+'</section>':''
 }
 function inviteStudent(){
- const link=Cloud.invite(aid),dlg=modal('Acesso do aluno','<p>Autorize <b>'+esc(current().email)+'</b> no compartilhamento do site privado. Depois, envie o link abaixo. Só a conta vinculada a esse e-mail pode abrir a ficha.</p>'+inputField('url','Link individual',link,'text','readonly')+button('copylink','Copiar link','gold'));
+ const link=Cloud.invite(aid),dlg=modal('Acesso do aluno',(Cloud.firebase?'<p>Envie este link ao aluno. Ele deve entrar com <b>'+esc(current().email)+'</b> e confirmar o e-mail. Oriente-o a guardar o link.</p>':'<p>Autorize <b>'+esc(current().email)+'</b> no compartilhamento do site privado. Depois, envie o link abaixo. Só a conta vinculada a esse e-mail pode abrir a ficha.</p>')+inputField('url','Link individual',link,'text','readonly')+button('copylink','Copiar link','gold'));
  dlg.querySelector('[data-copylink]').onclick=async e=>{
  e.preventDefault();try{await navigator.clipboard.writeText(link);e.target.textContent='Link copiado'}catch{dlg.querySelector('input').select();e.target.textContent='Copie o texto selecionado'}
  }

@@ -103,7 +103,7 @@
     const sport = textInput(existing?.sport ?? "Preparação física");
     const team = input("text", existing?.team, { maxlength: 100 });
     const target = positive(existing?.target ?? 0, 1000, 0);
-    e.fields.append(field("Nome do atleta", name, true), field(window.Cloud?.local?"E-mail (opcional)":"E-mail da conta ChatGPT do aluno", email, true), field("Modalidade", sport), field("Equipe ou categoria", team),
+    e.fields.append(field("Nome do atleta", name, true), field(window.Cloud?.local?"E-mail (opcional)":window.Cloud?.firebase?"E-mail de acesso do aluno":"E-mail da conta ChatGPT do aluno", email, true), field("Modalidade", sport), field("Equipe ou categoria", team),
       field("Meta semanal de séries de força (0 para desativar)", target, true));
     e.show(() => ctx.save("athletes", { ...existing, id: existing?.id ?? id(), name: textOf(name, "nome"),
       email: email.value.trim().toLowerCase(), sport: textOf(sport, "modalidade"), team: team.value.trim(), target: Number(target.value) }));
@@ -195,7 +195,7 @@
     e.dlg.addEventListener("close", clear, { once: true });
     e.fields.append(field("Nome do exercício", name, true), field("Tipo de exercício", kind),
       field("Grupamento principal", group), field("Descrição e instruções", desc, true),
-      field("Link HTTPS do vídeo para o aluno",urlField,true),field("Vídeo para os treinos (MP4, WebM ou MOV · até 50 MiB)", video, true), media);
+      field("Link HTTPS do vídeo para o aluno",urlField,true),...(window.Cloud?.firebase?[]:[field("Vídeo para os treinos (MP4, WebM ou MOV · até 50 MiB)", video, true)]), media);
     e.show(async () => {
       const obj = { ...existing, id: existing?.id ?? id(), name: textOf(name, "nome"), group: textOf(group, "grupamento"),
         kind: kind.value, description: desc.value.trim(), videoUrl:urlField.value.trim(), video: path };

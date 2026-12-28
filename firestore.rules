@@ -1,16 +1,65 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /coaches/{uid}/{kind}/{id} {
-      function allowed() {
+    match /bezerkConfig/access {
+      allow get: if request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == resource.data.email;
+    }
+    match /bezerk/{uid}/{kind}/{id} {
+      function owner() {
         return request.auth != null && request.auth.uid == uid
-          && kind in ['athletes', 'cycles', 'sessions', 'exercises'];
+          && request.auth.token.email_verified == true
+          && request.auth.token.email.lower() == get(/databases/$(database)/documents/bezerkConfig/access).data.email
+          && kind in ['athletes','cycles','sessions','exercises','assessments','payments','messages'];
       }
-      allow read: if allowed();
-      allow create: if allowed() && request.resource.data.id == id
-        && request.resource.data._revision == 1;
-      allow update: if allowed() && request.resource.data.id == id
-        && request.resource.data._revision == resource.data.get('_revision', 0) + 1;
+      function matchesEmail(email) {
+        return request.auth != null
+          && request.auth.token.email_verified == true
+          && email is string && email.size() > 0
+          && request.auth.token.email.lower() == email.lower();
+      }
+      function allowed(profile) {
+        return profile.get('blocked', false) == false && matchesEmail(profile.email);
+      }
+      function linked(aid) {
+        return aid is string && aid.matches('^[^/]+$')
+          && allowed(get(/databases/$(database)/documents/bezerk/$(uid)/athletes/$(aid)).data);
+      }
+      function ownRow() {
+        return kind in ['sessions','messages'] && linked(resource.data.athleteId);
+      }
+      function newMessage() {
+        let m = request.resource.data;
+        return kind == 'messages' && linked(m.athleteId)
+          && m.keys().hasOnly(['id','athleteId','author','text','createdAt','_revision'])
+          && m.athleteId is string && m.author == 'aluno' && m.text is string && m.text.size() > 0 && m.text.size() <= 1000
+          && m.createdAt is string && m.createdAt.size() <= 40;
+      }
+      function completion() {
+        let after = request.resource.data;
+        let before = resource.data;
+        return kind == 'sessions' && linked(before.athleteId)
+          && after.diff(before).affectedKeys().hasOnly(
+            ['actual','planned','done','minutes','rpe','feedback','completedAt','_revision'])
+          && before.get('done', false) == false && after.done == true
+          && after.actual is list && after.actual.size() > 0 && after.actual.size() <= 500
+          && after.minutes is number && after.minutes >= 1 && after.minutes <= 1440
+          && after.rpe is number && after.rpe >= 0 && after.rpe <= 10
+          && after.feedback is string && after.feedback.size() > 0 && after.feedback.size() <= 1000
+          && after.completedAt is string && after.completedAt.size() <= 40
+          && after.planned is map && after.planned.keys().hasOnly(['minutes','items'])
+          && (after.planned == before.get('planned', null)
+              || (before.get('planned', null) == null && after.planned.items == before.items
+                  && after.planned.minutes == before.minutes));
+      }
+      allow get: if owner() || (kind == 'athletes' && allowed(resource.data)) || ownRow();
+      allow list: if owner() || ownRow();
+      allow create: if request.resource.data.id == id && request.resource.data._revision == 1
+        && (owner() || newMessage());
+      allow update: if request.resource.data.id == id
+        && request.resource.data._revision == resource.data.get('_revision', 0) + 1
+        && (owner() || completion());
+      allow delete: if owner();
     }
   }
 }

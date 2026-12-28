@@ -1,30 +1,19 @@
 # BEZERK
 
-[Abrir no GitHub Pages](https://gabrieldalosse-star.github.io/Vertice/) · [Código da versão atual](vertice/)
+[Acesso online](https://gabrieldalosse-star.github.io/Vertice/bezerk.html) · [Dados locais anteriores](https://gabrieldalosse-star.github.io/Vertice/local.html)
 
-Aplicativo multiesportivo com prescrição de treinos, periodização, vídeos, registro por série, cronômetro, mensagens e acompanhamento de frequência e esforço. O aluno vê a sequência completa e inicia o treino pelo botão fixo no topo.
+## Ativação do Firebase
 
-## Acesso
+O app Web usa o projeto vertice-50b4e. Antes de cadastrar alunos, confirme o projeto no console, ative E-mail/senha e Google em Authentication e autorize gabrieldalosse-star.github.io. Use Firestore padrão. Revise as regras atuais, preserve as rotas de outros sistemas e incorpore os blocos de firestore.rules. Não deixe regras globais permissivas. Publicar no GitHub não publica regras no Firebase.
 
-O GitHub Pages executa o BEZERK diretamente, sem redirecionamento e sem conta externa. O modo local guarda treinos e vídeos no navegador. Os perfis locais são uma forma de navegação, sem isolamento entre pessoas com acesso ao aparelho. Use apenas em dispositivo pessoal. Limpar os dados do site apaga os registros locais.
+No console, crie o documento bezerkConfig/access com o campo de texto email igual ao e-mail verificado do treinador em minúsculas. Esse documento só pode ser alterado pela administração. Não grave senhas no Firestore. A configuração Web pública não contém credenciais administrativas.
 
-A instalação privada é separada e não compartilha dados com o Pages. O treinador cadastra o e-mail da conta ChatGPT do aluno, libera o mesmo e-mail no compartilhamento do site e envia o link individual. O servidor verifica a identidade e restringe os treinos ao vínculo cadastrado. A prévia do treinador não registra sessões em nome do aluno.
+## Como usar
 
-## Desenvolvimento
+Entre como treinador. Em Alunos, cadastre o e-mail do atleta, selecione o perfil e copie o link do aluno. Envie o link individual. O aluno deve guardá-lo e sempre usá-lo para entrar. Pode entrar com Google ou criar uma conta, confirmar o e-mail e entrar novamente. Para suspender ou reativar o vínculo use Alunos. A sessão termina ao recarregar. O cronômetro é retomado no mesmo navegador após novo login.
 
-Com Node.js 24 e Bash, execute os comandos a partir da raiz do repositório.
+A área online usa links HTTPS de vídeos. O modo local permanece independente, sem autenticação ou sincronização. Não use o modo local em aparelhos compartilhados. Os dados locais não são enviados ao Firebase. A aplicação privada em vertice/ usa seu próprio servidor.
 
-```sh
-npm test
-npm run build
-npm run validate
-npm start
-```
+## Validação
 
-Acesse http://127.0.0.1:3000. Os comandos da raiz usam o projeto atual em vertice/. O servidor local simula a identidade de um treinador e usa dados em memória descartados ao reiniciar. Mantenha esse servidor restrito ao desenvolvimento local.
-
-## Hospedagem
-
-O Worker em dist/server/index.js requer D1 como DB, R2 como BUCKET e OWNER_EMAIL configurado no ambiente do servidor. A identidade depende do gateway autenticado do Sites. Não exponha o Worker diretamente a clientes que possam definir os cabeçalhos de identidade. Mantenha o site privado e as credenciais fora do repositório.
-
-A versão ativa está em vertice/. Os arquivos anteriores de Firebase na raiz pertencem à implementação legada. A publicação no GitHub não migra os dados antigos nem atualiza automaticamente o Worker.
+Execute npm test. Após ativar o projeto, valide com duas contas de teste, incluindo convite trocado, bloqueio, conclusão do treino, retorno do resultado e tentativa de acesso de aluno ao painel do treinador.
