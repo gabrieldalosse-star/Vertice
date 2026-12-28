@@ -72,7 +72,7 @@ const button=(attr,label,cls='')=>'<button class="'+cls+'" data-'+attr+'>'+label
 const act=(key,id,label,cls)=>button(key+'="'+esc(id)+'"',label,cls);
 const empty=t=>'<p class="muted">'+t+'</p>';
 function sessionList(xs){
- return ordered(xs).map(s=>'<div class="record"><div class="stamp">'+fmt(s.date)+'</div><div class="grow"><strong>'+esc(s.name)+'</strong><span class="muted">'+s.minutes+' min · '+s.items.length+' exercícios'+(s.done?' · PSE '+number(s.rpe):'')+'</span></div>'+act('play',s.id,s.done?'✓ Concluído':'Ver treino',s.done?'ok':'')+(!student()?act('detail',s.id,'•••','dots'):'')+'</div>').join('')||empty('Nenhum treino neste período.')
+ return ordered(xs).map(s=>'<div class="record"><div class="stamp">'+fmt(s.date)+'</div><div class="grow"><strong>'+esc(s.name)+'</strong><span class="muted">'+s.minutes+' min · '+s.items.length+' exercícios'+(s.done?' · PSE '+number(s.rpe):'')+'</span></div>'+act('play',s.id,s.done?'✓ Concluído':Player.active(context(),s)?'Retomar':'Ver treino',s.done?'ok':'')+(!student()?act('detail',s.id,'•••','dots'):'')+'</div>').join('')||empty('Nenhum treino neste período.')
 }
 function panel(){
  const a=current(), w=Model.range(date,'semana'), xs=ordered(mine()), week=xs.filter(x=>x.date>=w.start&&x.date<=w.end), done=week.filter(x=>x.done), t=Model.totals(done);
@@ -174,7 +174,7 @@ $('content').onclick=async e=>{
  else if('preview'in d)swap();
  else if(d.period){period=d.period;render()}
  else if(d.day||d.shift||'today'in d){date=d.day||(d.shift?Model.shift(date,+d.shift):Model.today());render()}
- else if(d.play)Player.open(context(),mine().find(s=>s.id===d.play));
+ else if(d.play)Player.open({...context(),onClose:render},mine().find(s=>s.id===d.play));
  else if(!student()){
  if(d.exercise)openForm('exercise',data.exercises.find(x=>x.id===d.exercise));
  if(d.detail)detail(mine().find(s=>s.id===d.detail));
@@ -191,9 +191,11 @@ function welcome(){
 }
 function studentHome(){
  const xs=ordered(mine()),today=Model.today();
- const pending=xs.filter(x=>!x.done),next=pending.find(x=>x.date>=today)||pending.at(-1);
+ const pending=xs.filter(x=>!x.done);
+ const active=pending.map(x=>({x,time:Player.active(context(),x)})).filter(t=>t.time).sort((a,b)=>b.time-a.time)[0]?.x;
+ const next=active||pending.find(x=>x.date>=today)||pending.at(-1);
  const past=xs.filter(x=>x.done).reverse().slice(0,3);
- return (next?'<section class="hero '+(next.items.some(x=>x.kind==='corrida')?'':'strength')+'"><small>'+(next.date===today?'Treino de hoje':'Treino de '+fmt(next.date))+'</small><h2>'+esc(next.name)+'</h2><p>'+next.items.length+' exercícios · '+next.minutes+' min</p>'+act('play',next.id,'Abrir treino')+'</section>':'<section class="box"><h2>Treinos em dia</h2><p>Quando o treinador liberar um treino, ele aparecerá aqui.</p></section>')+
+ return (next?'<section class="hero '+(next.items.some(x=>x.kind==='corrida')?'':'strength')+'"><small>'+(active?'Em andamento':next.date===today?'Treino de hoje':'Treino de '+fmt(next.date))+'</small><h2>'+esc(next.name)+'</h2><p>'+next.items.length+' exercícios · '+next.minutes+' min</p>'+act('play',next.id,active?'Retomar treino':'Abrir treino')+'</section>':'<section class="box"><h2>Treinos em dia</h2><p>Quando o treinador liberar um treino, ele aparecerá aqui.</p></section>')+
  (pending.length>1?'<section class="box"><h2>Outros treinos</h2>'+sessionList(pending.filter(x=>x!==next).slice(0,4))+'</section>':'')+
  (past.length?'<section class="box"><h2>Últimos treinos</h2>'+sessionList(past)+'</section>':'')
 }

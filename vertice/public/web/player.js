@@ -1,4 +1,4 @@
-// BEZERK • execução por série. A prescrição permanece intacta em items.
+// BEZERK • execução por exercício. A prescrição permanece intacta em items.
 window.Player = (() => {
   "use strict";
   const units = {força:"reps", salto:"saltos", corrida:"m", tempo:"s"};
@@ -24,6 +24,25 @@ window.Player = (() => {
     field.oninput = () => set(field.value);
     return field;
   }
+  const keyFor = (ctx,session) => "vertice-player:" + JSON.stringify([ctx.uid || "local", session.athleteId, session.id]);
+  const signatureFor = session => JSON.stringify([session.date, session.items, session.minutes]);
+  function draftFor(ctx,session) {
+    if (session.done) return null;
+    try {
+      const saved = JSON.parse(localStorage.getItem(keyFor(ctx,session)));
+      if (saved?.signature === signatureFor(session) && session.items[saved.index] &&
+        session.items.every((x,i) => saved.rows[i].length === x.sets)) return saved;
+    } catch {}
+    return null;
+  }
+  const duration = state => Math.max(0, Math.floor(((state.finishedAt || Date.now()) - state.startedAt)/1000));
+  function display(seconds){
+    return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(pad).join(":");
+  }
+  function active(ctx,session){
+    const saved=draftFor(ctx,session);
+    return saved?.started ? saved.startedAt || 1 : 0;
+  }
   function open(ctx, session) {
     const dlg = el("dialog","player");
     dlg.setAttribute("aria-label",session.name);
@@ -42,17 +61,15 @@ window.Player = (() => {
     dlg.append(top,body,foot);
     document.body.append(dlg);
     const items = session.items || [];
-    const key = "vertice-player:" + JSON.stringify([ctx.uid || "local", session.athleteId, session.id]);
-    const signature = JSON.stringify([session.date, items, session.minutes]);
-    let state = {signature,started:false,index:0,until:0,minutes:session.minutes,rpe:"",feedback:"",
+    const key = keyFor(ctx,session);
+    const state = draftFor(ctx,session) || {signature:signatureFor(session),started:false,index:0,until:0,rpe:"",feedback:"",
       rows:items.map(item => Array.from({length:item.sets}, () => ({checked:false,reps:item.reps,kg:item.kg ?? 0})))};
-    if (!session.done) {
-      try {
-        const draft = JSON.parse(localStorage.getItem(key));
-        if (draft?.signature === signature && items[draft.index] &&
-          items.every((x,i) => draft.rows[i].length === x.sets)) state = {...draft,started:draft.started ?? true};
-      } catch { /* O treino continua disponível em memória. */ }
-    }
+    const elapsed=el("time","elapsed");
+    elapsed.setAttribute("aria-label","Tempo de treino");
+    function tick(){if(state.startedAt)elapsed.textContent=display(duration(state))}
+    const ticker=setInterval(tick,500);
+    document.addEventListener("visibilitychange",tick);
+    window.addEventListener("pageshow",tick);
     let busy = false, clock, observer;
     const blobs = new Set();
     const sections = [];
@@ -67,7 +84,10 @@ window.Player = (() => {
       blobs.clear();
     }
     dlg.oncancel = event => { if (busy) event.preventDefault(); };
-    dlg.onclose = () => { clearInterval(clock); clearMedia(); dlg.remove(); };
+    dlg.onclose = () => { clearInterval(clock);clearInterval(ticker);
+      document.removeEventListener("visibilitychange",tick);
+      window.removeEventListener("pageshow",tick);
+      clearMedia();dlg.remove();ctx.onClose?.(); };
     function reset() {
       clearMedia();
       actions.replaceChildren();
@@ -89,7 +109,7 @@ window.Player = (() => {
         value.textContent = "Pausa " + pad(Math.floor(left / 60)) + ":" + pad(left % 60);
         if (!left) {
           clearInterval(clock);
-          timer.replaceChildren(el("strong", "", "Intervalo concluído"), button("OK", () => rest(0)));
+          timer.replaceChildren(el("strong", "", "Intervalo concluído"), button("Fechar", () => rest(0)));
         }
       };
       timer.append(value,button("+15 s", () => rest(Math.max(0,(state.until-Date.now())/1000)+15)),
@@ -97,15 +117,15 @@ window.Player = (() => {
       clock = setInterval(update,250);
       update();
     }
-    const all = () => state.rows.flat();
-    const completed = () => all().filter(row => row.checked).length;
+    const all = () => state.rows;
+    const completed = () => all().filter(rows => rows.every(row => row.checked)).length;
     function progress() {
       if (!state.started) {
         fill.style.width = "0%";
         count.textContent = items.length + (items.length === 1 ? " exercício · " : " exercícios · ") + session.minutes + " min";
         return;
       }
-      count.textContent = completed() + " de " + all().length + " séries";
+      count.textContent = completed() + " de " + all().length + " exercícios";
       fill.style.width = (100 * completed() / Math.max(1,all().length)) + "%";
     }
     function describe(item) {
@@ -195,9 +215,12 @@ window.Player = (() => {
       progress();
       function start(index) {
         state.started = true;
+        state.startedAt ||= Date.now();
+        state.finishedAt=0;
         state.index = index;
-        items.forEach((item,i)=>addSets(item,i));
-        actions.replaceChildren(button("Finalizar", review, "cta"));
+        items.forEach((item,i)=>addExercise(item,i));
+        actions.replaceChildren(elapsed,button("Finalizar", review, "cta"));
+        tick();
         progress();
         persist();
         if (lastScroll) body.scrollTop = lastScroll;
@@ -208,72 +231,96 @@ window.Player = (() => {
         const top = body.getBoundingClientRect().top;
         const first = sections.findIndex(section=>section.getBoundingClientRect().bottom > top + 70);
         start(Math.max(0,first));
-        sections[state.index].querySelector("summary").focus({preventScroll:true});
+        sections[state.index].querySelector(".vp-select").focus({preventScroll:true});
       },"cta"));
     }
-    function addSets(item,index) {
-      const pause = item.rest ?? 60;
-      const group = el("details","sets"), summary = el("summary","toggle");
-      const tally = el("span");
-      const label = el("span","","Registrar séries");
-      summary.append(label,tally);
-      function update() {
-        const done = state.rows[index].filter(x=>x.checked).length;
-        tally.textContent = done + " / " + item.sets;
-        label.textContent = done === item.sets ? "Séries concluídas" : "Registrar séries";
-        summary.setAttribute("aria-label", label.textContent + " de " + item.name + ", " + tally.textContent);
-      }
-      update();
-      group.open = index === state.index;
-      group.ontoggle = () => { if (group.open) { state.index = index; persist(); } };
-      const list = el("div","list");
-      const strength = item.kind === "força";
-      list.dataset.strength = strength;
-      const labels = el("div","line");
+    function highlight(){
+      sections.forEach((card,i)=>card.classList.toggle("vp-current",i===state.index && !state.rows[i].every(x=>x.checked)));
+    }
+    function addExercise(item,index){
+      const card=sections[index], rows=state.rows[index], strength=item.kind==="força";
+      const head=card.querySelector(".vp-heading");
+      const checked=()=>rows.every(row=>row.checked);
+      const mark=button("",toggle,"select");
+      head.append(mark);
+      const tools=el("div","tools");
+      const pause=item.rest??60;
+      if(pause>0) tools.append(button("Intervalo · "+pause+" s",()=>rest(pause),"interval"));
+      const group=el("details","sets");
+      const summary=el("summary","toggle",strength?"Ajustar carga e reps":"Ajustar "+units[item.kind]);
+      const list=el("div","list");
+      list.dataset.strength=strength;
+      const labels=el("div","line");
       labels.append(el("span","","Série"),el("span","",units[item.kind]));
-      if (strength) labels.append(el("span","","kg"));
-      labels.append(el("span","","Feita"));
+      if(strength)labels.append(el("span","","kg"));
       list.append(labels);
-      state.rows[index].forEach((row,j) => {
-        const line = el("div","line");
-        const check = button("✓", () => {
-          if (!row.checked && fields.some(f => !f.reportValidity())) return;
-          note.textContent = "";
-          state.index = index;
-          row.checked = !row.checked;
-          update();
-          repaint();
-          progress();
-          rest(row.checked && completed() < all().length ? pause : 0);
-        },"check");
-        check.setAttribute("aria-label", "Concluir série " + (j+1));
-        const change = (name,v) => { state.index = index; row[name] = v; persist(); };
-        const fields = [number(units[item.kind] + " série " + (j+1),row.reps,1,100000,
-          item.kind === "corrida" ? "any" : 1, v=>change("reps",v))];
-        if (strength) fields.push(number("Carga em kg série " + (j+1),row.kg,0,2000,"any",v=>change("kg",v)));
-        function repaint() {
-          check.setAttribute("aria-pressed",row.checked);
-          fields.forEach(f => { f.readOnly = row.checked; });
-          line.dataset.done = row.checked;
-        }
-        repaint();
-        line.append(el("strong","",pad(j+1)),...fields,check);
+      rows.forEach((row,j)=>{
+        const line=el("div","line");
+        const change=(field,value)=>{row[field]=value;persist()};
+        line.append(el("strong","",pad(j+1)),number(units[item.kind]+" série "+(j+1),row.reps,1,100000,
+          item.kind==="corrida"?"any":1,v=>change("reps",v)));
+        if(strength)line.append(number("Carga em kg série "+(j+1),row.kg,0,2000,"any",v=>change("kg",v)));
         list.append(line);
       });
       group.append(summary,list);
-      sections[index].append(group);
+      tools.append(group);
+      card.append(tools);
+      function paint(){
+        const done=checked();
+        mark.setAttribute("aria-pressed",String(done));
+        mark.setAttribute("aria-label",(done?"Desmarcar ":"Concluir ")+item.name);
+        mark.textContent=done?"✓":"";
+        card.classList.toggle("vp-done",done);
+        highlight();
+      }
+      function toggle(){
+        const done=!checked();
+        if(done&&!valid(card))return;
+        rows.forEach(row=>row.checked=done);
+        note.textContent="";
+        group.open=false;
+        let next=index;
+        if(done){
+          for(let offset=1;offset<items.length;offset++){
+            const candidate=(index+offset)%items.length;
+            if(!state.rows[candidate].every(row=>row.checked)){next=candidate;break}
+          }
+        }
+        state.index=next;
+        paint();progress();persist();
+        if(done && next!==index){
+          sections[next].scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+        }
+        if(completed()===items.length) note.textContent="Todos os exercícios concluídos. Toque em Finalizar.";
+      }
+      card.onclick=event=>{
+        if(!event.target.closest("button,details,input,a,video,iframe,.vp-media,.vp-tools"))toggle();
+      };
+      paint();
     }
-    function review() {
-      if (!completed()) { note.textContent = "Marque pelo menos uma série para finalizar."; return; }
-      lastScroll = body.scrollTop;
+    function valid(card){
+      for(const field of card.querySelectorAll("input")){
+        if(!field.checkValidity()){
+          field.closest("details").open=true;
+          field.reportValidity();return false;
+        }
+      }
+      return true;
+    }
+    function review(){
+      if(!completed()){note.textContent="Selecione pelo menos um exercício para finalizar.";return}
+      if(!sections.every((card,i)=>!state.rows[i].some(x=>x.checked)||valid(card)))return;
+      lastScroll=body.scrollTop;
+      state.finishedAt ||= Date.now();
+      tick();
+      if(!state.manualMinutes)state.minutes=Math.min(1440,Math.max(1,Math.round(duration(state)/60)));
       reset();
       rest(0);
-      const card = el("div","card");
-      card.append(el("h3","name","Como foi o treino?"));
-      const missing = all().length - completed();
-      card.append(el("p","description",missing ? missing + " série(s) pendente(s). Só as marcadas serão registradas." :
-        "Você concluiu todas as séries."));
-      const minutes = number("Duração em minutos",state.minutes,1,1440,1,v => {state.minutes=v;persist();});
+      const card=el("div","card");
+      card.append(el("h3","name","Como foi o treino?"),el("p","detail","Tempo de treino · "+display(duration(state))));
+      const missing=all().length-completed();
+      card.append(el("p","description",missing?completed()+" de "+items.length+" exercícios completos. Apenas as séries dos exercícios marcados serão registradas.":"Você concluiu todos os exercícios."));
+      const minutes=number("Duração em minutos",state.minutes,1,1440,1,v=>{state.minutes=v;state.manualMinutes=true;persist()});
       const pse = number("PSE",state.rpe,0,10,0.5,v => {state.rpe=v;persist();});
       pse.placeholder = "0 a 10";
       const feedback = el("textarea");
@@ -321,12 +368,15 @@ window.Player = (() => {
       });
       controls.append(button("Fechar",()=>dlg.close(),"cta"));
     } else if (items.length) {
+      const reviewing=state.finishedAt;
       show();
+      if(reviewing){state.finishedAt=reviewing;review()}
       if (state.until > Date.now()) rest((state.until-Date.now())/1000);
     } else { note.textContent = "Este treino ainda não tem exercícios."; }
-    if (actions.firstChild) actions.firstChild.autofocus = true;
+    if (!state.started && actions.firstChild) actions.firstChild.autofocus = true;
     dlg.showModal();
+    if(state.started && sections[state.index])sections[state.index].scrollIntoView({block:"start"});
     return dlg;
   }
-  return {open};
+  return {open,active};
 })();
