@@ -1,1 +1,1 @@
-{"name":"Vértice Treinamento","short_name":"Vértice","start_url":"./","display":"standalone","theme_color":"#18162a","background_color":"#f6f6fa","icons":[{"src":"web/icone.png","sizes":"64x64","type":"image/png"}]}
+{"name":"BEZERK","short_name":"BEZERK","start_url":"./","display":"standalone","theme_color":"#10120d","background_color":"#f4f3ed","icons":[{"src":"web/bezerk-192.png","sizes":"192x192","type":"image/png"},{"src":"web/icone.png","sizes":"512x512","type":"image/png"}]}

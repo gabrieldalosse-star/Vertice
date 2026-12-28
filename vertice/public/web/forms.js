@@ -1,4 +1,4 @@
-/* Vértice · editors. All athlete- and coach-authored strings use textContent. */
+/* BEZERK · editors. All athlete- and coach-authored strings use textContent. */
 (() => {
   "use strict";
   const kinds = ["força", "salto", "corrida", "tempo"];

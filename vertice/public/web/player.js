@@ -1,4 +1,4 @@
-// Vértice • execução por série. A prescrição permanece intacta em items.
+// BEZERK • execução por série. A prescrição permanece intacta em items.
 window.Player = (() => {
   "use strict";
   const units = {força:"reps", salto:"saltos", corrida:"m", tempo:"s"};

@@ -187,7 +187,7 @@ $('content').onclick=async e=>{
  }catch(err){msg(err.message)}
 };
 function welcome(){
- return '<section class="hero"><small>Vértice</small><h2>Seu primeiro aluno</h2><p>Cadastre o aluno para começar a montar treinos.</p>'+button('new','Cadastrar aluno')+'</section><section class="box"><h2>Como liberar o acesso</h2><p>Use o e-mail da conta ChatGPT do aluno. Em Alunos, selecione o cadastro e copie o link individual. Libere o mesmo e-mail no compartilhamento do site privado.</p></section>'
+ return '<section class="hero"><small>BEZERK</small><h2>Seu primeiro aluno</h2><p>Cadastre o aluno para começar a montar treinos.</p>'+button('new','Cadastrar aluno')+'</section><section class="box"><h2>Como liberar o acesso</h2><p>Use o e-mail da conta ChatGPT do aluno. Em Alunos, selecione o cadastro e copie o link individual. Libere o mesmo e-mail no compartilhamento do site privado.</p></section>'
 }
 function studentHome(){
  const xs=ordered(mine()),today=Model.today();

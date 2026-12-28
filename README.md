@@ -1,6 +1,6 @@
-# Vértice
+# BEZERK
 
-[Entrar no Vértice](https://vertice-treino-gde.gabrieleisinger.chatgpt.site/) · [Código da versão atual](vertice/)
+[Entrar no BEZERK](https://vertice-treino-gde.gabrieleisinger.chatgpt.site/) · [Código da versão atual](vertice/)
 
 Aplicativo multiesportivo com prescrição de treinos, periodização, vídeos, registro por série, cronômetro, mensagens e acompanhamento de frequência e esforço. O aluno vê a sequência completa e inicia o treino pelo botão fixo no topo.
 

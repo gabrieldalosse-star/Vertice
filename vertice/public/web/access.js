@@ -11,7 +11,7 @@ window.Cloud=(()=>{
   else if(obj){options.body=JSON.stringify(obj);options.headers={'Content-Type':'application/json'}}
   const res=await fetch(url(path),options);
   const result=await res.json().catch(()=>null);
-  if(!res.ok||!result)throw Error(result?.error||'Não foi possível conectar ao Vértice. Tente novamente.');
+  if(!res.ok||!result)throw Error(result?.error||'Não foi possível conectar ao BEZERK. Tente novamente.');
   return result
  }
  return {
